@@ -87,19 +87,20 @@ public class Main {
                 LayerType.OUTPUT
         );
 
-        // Propagation des entrées
-        double[] inputs = {2.0, 3.0};
+        NeuralNetwork network = new NeuralNetwork();
 
-        double[] sortieEntree = coucheEntree.forward(inputs);
-        double[] sortieCachee = coucheCachee.forward(sortieEntree);
-        double[] sortieFinale = coucheSortie.forward(sortieCachee);
+        network.addLayer(coucheEntree);
+        network.addLayer(coucheCachee);
+        network.addLayer(coucheSortie);
 
-        System.out.println("\n--- Résultats du réseau ---");
-        System.out.println("Entrée : " + Arrays.toString(sortieEntree));
-        System.out.println("Cachée : " + Arrays.toString(sortieCachee));
-        System.out.println("Sortie : " + Arrays.toString(sortieFinale));
+        double[] inputs = {0.5, 0.8};
+        network.train();
+        double[] results = network.predict(inputs);
 
-        System.out.println("\n========== FIN DES TESTS ==========");
+        System.out.println("Resultat : ");
+        for (int i = 0; i < results.length; i++) {
+            System.out.println((i + 1) + ". " + results[i]);
+        }
 
     }
 }

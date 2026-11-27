@@ -6,6 +6,7 @@ import java.util.List;
 public class NeuralNetwork {
 
     private List<Couche> Couches = new ArrayList<>();
+    private NetworkStatus status = NetworkStatus.CONSTRUCTION;
 
     public void addLayer(Couche couche) {
         Couches.add(couche);
@@ -18,6 +19,13 @@ public class NeuralNetwork {
 
     public double[] predict(double[] inputs) {
 
+        if (status != NetworkStatus.TRAINED) {
+
+            throw new IllegalStateException(
+                    "Le réseau doit être entraîné avant la prédiction"
+            );
+        }
+
         double[] result = inputs;
 
         for (Couche couche : Couches) {
@@ -25,5 +33,33 @@ public class NeuralNetwork {
         }
 
         return result;
+    }
+
+    public void train() {
+
+            status = NetworkStatus.TRAINING;
+
+            System.out.println("Training started...");
+
+            System.out.println("Des instructions d'entrainement");
+
+            status = NetworkStatus.TRAINED;
+
+            System.out.println("Training finished!");
+
+    }
+
+    public void fit() {
+
+        if (status == NetworkStatus.CONSTRUCTION) {
+
+            status = NetworkStatus.TRAINED;
+
+        }
+        else {
+            throw new IllegalStateException(
+                    "Impossible d'exécuter fit dans cet état"
+            );
+        }
     }
 }
