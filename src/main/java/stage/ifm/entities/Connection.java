@@ -10,6 +10,7 @@ public class Connection {
         this.poids = poids;
         this.destination = destination;
         this.source = source;
+        destination.AddConnection(this);
     }
 
     public double getPoids() {
