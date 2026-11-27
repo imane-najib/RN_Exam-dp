@@ -101,6 +101,18 @@ public class Main {
         for (int i = 0; i < results.length; i++) {
             System.out.println((i + 1) + ". " + results[i]);
         }
+        System.out.println("\n========== TEST OBSERVER ==========");
 
+
+            Dashboard dashboard = new Dashboard();
+
+
+            dashboard.update(NetworkStatus.TRAINING);
+
+            dashboard.update(NetworkStatus.CONSTRUCTION);
+
+            dashboard.update(NetworkStatus.TRAINED);
+
+        System.out.println("========== FIN TEST OBSERVER ==========");
     }
 }
