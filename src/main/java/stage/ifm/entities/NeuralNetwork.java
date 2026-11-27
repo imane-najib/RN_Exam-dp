@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class NeuralNetwork {
-
+    private List<NetworkObserver> observers = new ArrayList<>();
     private List<Couche> Couches = new ArrayList<>();
     private NetworkStatus status = NetworkStatus.CONSTRUCTION;
 
@@ -16,7 +16,18 @@ public class NeuralNetwork {
         return Couches;
     }
 
+    public void addObserver(NetworkObserver observer) {
+        observers.add(observer);
+    }
+    public void removeObserver(NetworkObserver observer) {
+        observers.remove(observer);
+    }
 
+    public void notifyObservers() {
+        for (NetworkObserver observer : observers) {
+            observer.update(status);
+        }
+    }
     public double[] predict(double[] inputs) {
 
         if (status != NetworkStatus.TRAINED) {
@@ -38,12 +49,14 @@ public class NeuralNetwork {
     public void train() {
 
             status = NetworkStatus.TRAINING;
+            notifyObservers();
 
             System.out.println("Training started...");
 
             System.out.println("Des instructions d'entrainement");
 
             status = NetworkStatus.TRAINED;
+            notifyObservers();
 
             System.out.println("Training finished!");
 
@@ -54,6 +67,7 @@ public class NeuralNetwork {
         if (status == NetworkStatus.CONSTRUCTION) {
 
             status = NetworkStatus.TRAINED;
+            notifyObservers();
 
         }
         else {
