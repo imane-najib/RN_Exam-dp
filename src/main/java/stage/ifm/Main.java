@@ -10,29 +10,68 @@ import java.util.Arrays;
 public class Main {
     public static void main(String[] args) {
 
+        System.out.println("========== TEST STRATEGY ==========");
 
-        Neurone n1 = new Neurone(0, new Identity());
-        Neurone n2 = new Neurone(0, new Identity());
+        // STRATEGY 1 : Identity
+        IFonctionActivation identity = new Identity();
+
+        // STRATEGY 2 : Sigmoïde
+        IFonctionActivation sigmoid = new Sigmoïde();
+
+        // Création d'un neurone avec Identity
+        Neurone n = new Neurone(0.5, identity);
+
+        System.out.println("\n--- Avec Identity ---");
+        System.out.println("Résultat : " + n.somme());
+
+        // Changement de stratégie sans modifier Neurone
+        n.setFonctionActivation(sigmoid);
+
+        System.out.println("\n--- Avec Sigmoïde ---");
+        System.out.println("Résultat : " + n.somme());
 
 
-        Neurone n3 = new Neurone(0.5, new Identity());
-        Neurone n4 = new Neurone(0.2, new Identity());
+        System.out.println("\n========== TEST ADAPTER ==========");
+
+        // Ancienne implémentation
+        OldActivation oldActivation = new OldActivationImpl();
+
+        // Adaptation de l'ancienne interface vers la nouvelle
+        IFonctionActivation adapter =
+                new AdapterActivate(oldActivation);
+
+        // Utilisation de l'adapter dans un neurone
+        Neurone nAdapter = new Neurone(2, adapter);
+
+        System.out.println("\n--- Avec Adapter ---");
+        System.out.println("Résultat : " + nAdapter.somme());
 
 
-        Neurone n5 = new Neurone(0.1, new Identity());
+        System.out.println("\n========== TEST RESEAU COMPLET ==========");
 
+        // Neurones d'entrée
+        Neurone n1 = new Neurone(0, identity);
+        Neurone n2 = new Neurone(0, identity);
 
+        // Neurones cachés
+        Neurone n3 = new Neurone(0.5, identity);
+        Neurone n4 = new Neurone(0.2, sigmoid);
+
+        // Neurone de sortie : utilisation de l'Adapter
+        Neurone n5 = new Neurone(0.1, adapter);
+
+        // Connexions entrée -> cachée
         new Connection(0.5, n3, n1);
         new Connection(0.3, n3, n2);
 
         new Connection(0.2, n4, n1);
         new Connection(0.4, n4, n2);
 
-
+        // Connexions cachée -> sortie
         new Connection(0.6, n5, n3);
         new Connection(0.7, n5, n4);
 
-
+        // Création des couches
         Couche coucheEntree = new Couche(
                 new ArrayList<>(Arrays.asList(n1, n2)),
                 LayerType.INPUT
@@ -48,26 +87,19 @@ public class Main {
                 LayerType.OUTPUT
         );
 
-
+        // Propagation des entrées
         double[] inputs = {2.0, 3.0};
 
         double[] sortieEntree = coucheEntree.forward(inputs);
         double[] sortieCachee = coucheCachee.forward(sortieEntree);
         double[] sortieFinale = coucheSortie.forward(sortieCachee);
 
+        System.out.println("\n--- Résultats du réseau ---");
+        System.out.println("Entrée : " + Arrays.toString(sortieEntree));
+        System.out.println("Cachée : " + Arrays.toString(sortieCachee));
+        System.out.println("Sortie : " + Arrays.toString(sortieFinale));
 
-        System.out.println("=== TEST DU RESEAU DE NEURONES ===");
-
-        System.out.println("Couche d'entrée : "
-                + Arrays.toString(sortieEntree));
-
-        System.out.println("Couche cachée : "
-                + Arrays.toString(sortieCachee));
-
-        System.out.println("Couche de sortie : "
-                + Arrays.toString(sortieFinale));
-
-        System.out.println("=== TEST TERMINE ===");
+        System.out.println("\n========== FIN DES TESTS ==========");
 
     }
 }
